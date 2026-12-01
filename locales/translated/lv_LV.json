@@ -408,6 +408,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Laika formāts",
+        "h24": "24 stundas",
+        "h12": "12 stundas"
+      },
       "temperatureUnit": {
         "label": "Temperatūras mērvienība",
         "description": "Kā temperatūra tiek rādīta resursdatora mērījumos.",

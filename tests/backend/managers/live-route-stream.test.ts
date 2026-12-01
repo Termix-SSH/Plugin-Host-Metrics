@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 const sample = vi.hoisted(() => vi.fn());
-vi.mock("../../../src/backend/managers/live-stream.js", () => ({
+vi.mock("../../../src/backend/managers/live-stream.js", async (orig) => ({
+  ...(await orig<object>()),
   createSamplers: () => sample,
 }));
 import { registerLiveRoutes } from "../../../src/backend/managers/live.js";
 import { AccessDeniedError } from "../../../src/backend/managers/route-helpers.js";
+import { LiveUnsupportedError } from "../../../src/backend/managers/live-stream.js";
 
 const runOnHost = vi.fn(
   async (_id: number, _l: string, fn: (...a: unknown[]) => unknown) =>
@@ -73,6 +75,16 @@ describe("live route ?stream", () => {
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({ cores: [] }),
     );
+  });
+
+  it("answers a host without live support as a plain unsupported reply", async () => {
+    sample.mockRejectedValueOnce(new LiveUnsupportedError());
+    const res = await call({ stream: "1", nowait: "1" });
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({
+      unsupported: true,
+      minIntervalS: 0.5,
+    });
   });
 
   it("refuses a stream without access", async () => {

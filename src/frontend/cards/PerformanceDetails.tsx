@@ -6,7 +6,7 @@ import {
 } from "@termix-ssh/plugin-sdk/ui";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import type { ServerMetrics } from "../../shared/metrics.js";
-import { useSmoothSeries } from "./SmoothCharts";
+import { useMetricsClock, useSmoothSeries } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 import { chartHeight, useCardSettings } from "../card-settings";
 
@@ -194,6 +194,7 @@ function HistoryGraph({
   height?: number;
 }) {
   const settings = useCardSettings();
+  const clock = useMetricsClock();
   const smooth = useSmoothSeries(
     keys.map((key) => points.map((p) => p.values[key] ?? null)),
   );
@@ -224,6 +225,7 @@ function HistoryGraph({
   return (
     <div role="img" aria-label={labels.join(" / ")} className="min-w-0">
       <LineChart
+        {...clock}
         series={series}
         timestamps={points.map((p) => p.ts)}
         domain={[0, max]}

@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createSamplers,
+  LiveUnsupportedError,
   liveStreamCmd,
 } from "../../../src/backend/managers/live-stream.js";
 
@@ -160,6 +161,29 @@ describe("createSamplers", () => {
     expect(f.client.exec).toHaveBeenCalledTimes(3);
     emit(f.streams[2], 2);
     await r;
+  });
+
+  it("stops starting streams on a host without /proc for a while", async () => {
+    vi.useFakeTimers();
+    const f = fake();
+    const get = createSamplers(f.runOnHost as never);
+    expect(await get(1, 2000, false)).toBeNull();
+    await vi.advanceTimersByTimeAsync(0);
+    // What the stream prints on macOS: no /proc files, only the page size.
+    const noProc = ["", "", "", "", "4096", ""].join("\n@@\n");
+    f.streams[0].emit("data", Buffer.from(noProc + "##END\n"));
+    for (const wait of [5001, 10_000, 30_000]) {
+      await vi.advanceTimersByTimeAsync(wait);
+      await expect(get(1, 2000, false)).rejects.toBeInstanceOf(
+        LiveUnsupportedError,
+      );
+    }
+    expect(f.client.exec).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(await get(1, 2000, false)).toBeNull();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(f.client.exec).toHaveBeenCalledTimes(2);
+    get.dispose();
   });
 
   it("drops an idle host's stream", async () => {

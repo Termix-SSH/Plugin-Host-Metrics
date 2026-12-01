@@ -126,20 +126,24 @@ export function useLiveMetrics(
     const tick = async () => {
       if (!document.hidden) {
         try {
-          const sample = await managerGet<LiveSample & { pending?: boolean }>(
-            hostId,
-            "live",
-            {
-              stream: 1,
-              nowait: 1,
-              ms: intervalMs,
-            },
-          );
+          const sample = await managerGet<
+            LiveSample & { pending?: boolean; unsupported?: boolean }
+          >(hostId, "live", {
+            stream: 1,
+            nowait: 1,
+            ms: intervalMs,
+          });
           if (stopped) return;
-          errors = 0;
-          if (!sample.pending) setLive({ hostId, sample });
           // The admin minimum wins over a faster user choice.
           delay = Math.max(intervalMs, (sample.minIntervalS ?? 0) * 1000);
+          if (sample.unsupported) {
+            setLive(null);
+            delay = Math.max(delay, RETRY_MS);
+          } else if (!sample.pending) {
+            // Pending answers come between failures too, so only a real sample resets the count.
+            errors = 0;
+            setLive({ hostId, sample });
+          }
         } catch (error) {
           if (stopped) return;
           // Drop the stale overlay so the cards fall back to the slow sample.

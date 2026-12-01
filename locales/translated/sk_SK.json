@@ -409,6 +409,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Formát času",
+        "h24": "24-hodinový",
+        "h12": "12-hodinový"
+      },
       "temperatureUnit": {
         "label": "Jednotka teploty",
         "description": "Ako sa zobrazujú teploty v Metrikách hostiteľa.",

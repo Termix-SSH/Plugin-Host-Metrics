@@ -407,6 +407,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Kellaaja formaat",
+        "h24": "24-tunnine",
+        "h12": "12-tunnine"
+      },
       "temperatureUnit": {
         "label": "Temperatuuriühik",
         "description": "Kuidas temperatuure Peremeesmasina mõõdikutes kuvatakse.",

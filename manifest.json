@@ -1,7 +1,7 @@
 {
   "id": "host-metrics",
   "name": "Host Metrics",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Live CPU, memory, disk, network and GPU stats, plus tools to manage your hosts.",
   "author": {
     "name": "Termix"
@@ -29,7 +29,7 @@
     }
   ],
   "engine": {
-    "termix": ">=26.11.2-0",
+    "termix": ">=26.12.0-0",
     "api": "^2.7.0"
   },
   "capabilities": [
@@ -57,7 +57,7 @@
       },
       {
         "id": "failure-cleanup",
-        "every": 600000
+        "every": 300000
       }
     ],
     "events": [
@@ -134,6 +134,16 @@
         }
       ],
       "user": [
+        {
+          "key": "clockFormat",
+          "type": "select",
+          "labelKey": "settings.user.clockFormat.label",
+          "default": "24",
+          "options": [
+            { "value": "24", "labelKey": "settings.user.clockFormat.h24" },
+            { "value": "12", "labelKey": "settings.user.clockFormat.h12" }
+          ]
+        },
         {
           "key": "temperatureUnit",
           "type": "select",

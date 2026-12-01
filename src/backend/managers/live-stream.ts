@@ -47,6 +47,8 @@ export const liveStreamCmd = (
 
 const IDLE_MS = 10_000;
 const FAIL_RETRY_MS = 5000;
+// A host without /proc (macOS, BSD) is not asked again for this long.
+const UNSUPPORTED_MS = 10 * 60_000;
 const MAX_BUF = 1_000_000;
 const waitMs = (ms: number) => Math.max(5000, 2 * ms + 3000);
 
@@ -72,19 +74,32 @@ interface Slot {
   close?: () => void;
 }
 
+/** Thrown for a host that cannot stream live samples, so no new stream is started. */
+export class LiveUnsupportedError extends Error {
+  constructor() {
+    super("live updates are not supported on this host");
+    this.name = "LiveUnsupportedError";
+  }
+}
+
+const isUnsupported = (e: Error) => /\/proc data missing/.test(e.message);
+
 /** Returns the freshest sample for a host, starting its stream on first use. */
 export function createSamplers(runOnHost: RunOnHost) {
   const slots = new Map<number, Slot>();
+  const unsupported = new Map<number, number>();
 
   const drop = (hostId: number, slot: Slot) => {
     slot.stopped = true;
     slot.close?.();
     if (slots.get(hostId) === slot) slots.delete(hostId);
   };
-  const fail = (slot: Slot, error: Error) => {
+  const fail = (slot: Slot, error: Error, hostId: number) => {
     if (slot.error) return;
     slot.error = error;
     slot.failedAt = Date.now();
+    if (isUnsupported(error))
+      unsupported.set(hostId, slot.failedAt + UNSUPPORTED_MS);
     slot.stopped = true;
     for (const w of slot.waiters.splice(0)) w.bad(error);
     slot.close?.();
@@ -118,7 +133,7 @@ export function createSamplers(runOnHost: RunOnHost) {
         new Promise<void>((resolve) => {
           client.exec(cmd, (err, stream) => {
             if (err || !stream) {
-              fail(slot, err ?? new Error("live stream failed"));
+              fail(slot, err ?? new Error("live stream failed"), hostId);
               return resolve();
             }
             slot.close = () => stream.close();
@@ -165,18 +180,19 @@ export function createSamplers(runOnHost: RunOnHost) {
                   if (++slot.count >= 2)
                     for (const w of slot.waiters.splice(0)) w.ok();
                 } catch (e) {
-                  fail(slot, e as Error);
+                  fail(slot, e as Error, hostId);
                 }
               }
             });
             stream.on("close", () => {
-              if (!slot.stopped) fail(slot, new Error("live stream closed"));
+              if (!slot.stopped)
+                fail(slot, new Error("live stream closed"), hostId);
               resolve();
             });
           });
         }),
     ).catch((e) => {
-      fail(slot, e as Error);
+      fail(slot, e as Error, hostId);
     });
     return slot;
   };
@@ -200,6 +216,11 @@ export function createSamplers(runOnHost: RunOnHost) {
     wait = true,
   ): Promise<LiveSample | null> {
     const now = Date.now();
+    const until = unsupported.get(hostId);
+    if (until !== undefined) {
+      if (now < until) throw new LiveUnsupportedError();
+      unsupported.delete(hostId);
+    }
     let slot = slots.get(hostId);
     if (slot?.error && now - slot.failedAt < FAIL_RETRY_MS) throw slot.error;
     const want = slot?.want ?? new Map<number, number>();

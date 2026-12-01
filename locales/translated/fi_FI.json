@@ -407,6 +407,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Aikamuoto",
+        "h24": "24 tuntia",
+        "h12": "12 tuntia"
+      },
       "temperatureUnit": {
         "label": "Lämpötilayksikkö",
         "description": "Kuinka lämpötilat näytetään isäntämittareissa.",

@@ -406,6 +406,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Định dạng giờ",
+        "h24": "24 giờ",
+        "h12": "12 giờ"
+      },
       "temperatureUnit": {
         "label": "Đơn vị nhiệt độ",
         "description": "Cách hiển thị nhiệt độ trong Chỉ số máy chủ.",

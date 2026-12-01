@@ -409,6 +409,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Format godziny",
+        "h24": "24-godzinny",
+        "h12": "12-godzinny"
+      },
       "temperatureUnit": {
         "label": "Jednostka temperatury",
         "description": "Jak temperatura jest wyświetlana w metrykach hosta.",

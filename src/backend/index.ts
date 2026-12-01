@@ -75,8 +75,9 @@ export async function activate(ctx: PluginContext) {
   ctx.schedule.every(60_000, () => poller.cleanupInactiveViewers(), {
     id: "viewer-cleanup",
   });
+  // Shorter than the idle time, so it never wakes a stopped process.
   ctx.schedule.every(
-    10 * 60_000,
+    5 * 60_000,
     () => {
       state.authFailures.cleanup();
       state.backoff.cleanup();

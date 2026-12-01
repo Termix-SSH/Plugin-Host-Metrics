@@ -408,6 +408,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Formato dell'ora",
+        "h24": "24 ore",
+        "h12": "12 ore"
+      },
       "temperatureUnit": {
         "label": "Unità di temperatura",
         "description": "Come vengono visualizzate le temperature nelle metriche dell'host.",

@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Sparkline, LineChart } from "@termix-ssh/plugin-sdk/ui";
+import { useSettings, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+
+export function useMetricsClock() {
+  const { language } = useTranslation();
+  const { values } = useSettings("user");
+  const hourCycle =
+    values.clockFormat === "12" ? ("h12" as const) : ("h23" as const);
+  return { timeLocale: language?.replaceAll("_", "-"), hourCycle };
+}
 
 type Row = Array<number | null | undefined>;
 type Last = Array<number | null>;
@@ -96,9 +105,11 @@ export function SmoothSparkline(props: ComponentProps<typeof Sparkline>) {
 }
 
 export function SmoothLineChart(props: ComponentProps<typeof LineChart>) {
+  const clock = useMetricsClock();
   const data = useSmoothSeries(props.series.map((series) => series.data));
   return (
     <LineChart
+      {...clock}
       {...props}
       series={props.series.map((series, i) => ({
         ...series,

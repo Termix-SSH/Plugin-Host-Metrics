@@ -406,6 +406,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Format masa",
+        "h24": "24 jam",
+        "h12": "12 jam"
+      },
       "temperatureUnit": {
         "label": "Unit suhu",
         "description": "Bagaimana suhu dipaparkan dalam Metrik Hos.",

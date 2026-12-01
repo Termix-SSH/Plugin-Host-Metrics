@@ -407,6 +407,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Tijdformaat",
+        "h24": "24 uur",
+        "h12": "12 uur"
+      },
       "temperatureUnit": {
         "label": "Temperatuureenheid",
         "description": "Hoe temperaturen worden weergegeven in Hostmetrieken.",

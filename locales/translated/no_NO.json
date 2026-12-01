@@ -407,6 +407,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Tidsformat",
+        "h24": "24-timers",
+        "h12": "12-timers"
+      },
       "temperatureUnit": {
         "label": "Temperatur-enhet",
         "description": "Hvordan temperaturer vises i vertsmetrikker.",

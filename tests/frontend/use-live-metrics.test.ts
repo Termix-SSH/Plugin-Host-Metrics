@@ -65,6 +65,41 @@ describe("useLiveMetrics", () => {
     expect(result.current).toBe(sample);
   });
 
+  it("backs off at once on a host without live support", async () => {
+    vi.useFakeTimers();
+    managerGet.mockResolvedValue({ unsupported: true, minIntervalS: 0 });
+    const { result, unmount } = renderHook(() => useLiveMetrics(1, true, 2000));
+    await tick(0);
+    await tick(29_000);
+    expect(managerGet).toHaveBeenCalledTimes(1);
+    expect(result.current).toBeNull();
+    await tick(1000);
+    expect(managerGet).toHaveBeenCalledTimes(2);
+    unmount();
+  });
+
+  it("keeps counting failures across pending replies", async () => {
+    vi.useFakeTimers();
+    const fail = { response: { data: { error: "x" } } };
+    managerGet
+      .mockRejectedValueOnce(fail)
+      .mockRejectedValueOnce(fail)
+      .mockResolvedValueOnce({ pending: true, minIntervalS: 0 })
+      .mockRejectedValueOnce(fail)
+      .mockResolvedValue(sample);
+    const { unmount } = renderHook(() => useLiveMetrics(1, true, 2000));
+    await tick(0);
+    await tick(2000);
+    await tick(2000);
+    await tick(2000);
+    expect(managerGet).toHaveBeenCalledTimes(4);
+    await tick(28_000);
+    expect(managerGet).toHaveBeenCalledTimes(4);
+    await tick(2000);
+    expect(managerGet).toHaveBeenCalledTimes(5);
+    unmount();
+  });
+
   it("slows to the admin minimum and stops polling when inactive or unmounted", async () => {
     vi.useFakeTimers();
     managerGet.mockResolvedValue({ cpu: 1, minIntervalS: 5 });

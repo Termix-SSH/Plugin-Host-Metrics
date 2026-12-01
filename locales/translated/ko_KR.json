@@ -406,6 +406,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "시간 형식",
+        "h24": "24시간",
+        "h12": "12시간"
+      },
       "temperatureUnit": {
         "label": "온도 단위",
         "description": "호스트 지표에서 온도를 표시하는 방식입니다.",

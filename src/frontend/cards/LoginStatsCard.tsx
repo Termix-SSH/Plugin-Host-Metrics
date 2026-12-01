@@ -3,9 +3,11 @@ import { MetricCard } from "@termix-ssh/plugin-sdk/ui";
 import { type ServerMetrics } from "../../shared/metrics.js";
 import { UserCheck, UserX } from "lucide-react";
 import { useTranslation } from "@termix-ssh/plugin-sdk/frontend";
+import { useMetricsClock } from "./SmoothCharts";
 
 export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();
+  const { timeLocale, hourCycle } = useMetricsClock();
   const settings = useCardSettings();
   const loginStats = metrics?.login_stats;
   const recentLogins = loginStats?.recentLogins ?? [];
@@ -54,7 +56,12 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
                 </span>
               </div>
               <span className="shrink-0 text-[10px] text-muted-foreground">
-                {new Date(login.time).toLocaleTimeString()}
+                {new Date(login.time).toLocaleTimeString(timeLocale, {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                  hourCycle,
+                })}
               </span>
             </div>
           ))}

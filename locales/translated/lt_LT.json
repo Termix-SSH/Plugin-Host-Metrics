@@ -409,6 +409,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Laiko formatas",
+        "h24": "24 valandų",
+        "h12": "12 valandų"
+      },
       "temperatureUnit": {
         "label": "Temperatūros vienetas",
         "description": "Kaip temperatūros rodomos svečių metrikose.",

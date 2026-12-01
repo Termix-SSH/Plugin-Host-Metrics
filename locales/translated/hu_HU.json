@@ -407,6 +407,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Időformátum",
+        "h24": "24 órás",
+        "h12": "12 órás"
+      },
       "temperatureUnit": {
         "label": "Hőmérséklet egység",
         "description": "Hogyan jelennek meg a hőmérsékletek a Host mérőszámokban.",

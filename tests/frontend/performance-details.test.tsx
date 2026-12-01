@@ -22,7 +22,9 @@ import type {
   ServerMetrics,
 } from "../../src/shared/metrics";
 vi.mock("@termix-ssh/plugin-sdk/frontend", () => ({
+  useSettings: () => ({ values: {} }),
   useTranslation: () => ({
+    language: "en-US",
     t: (key: string, values: Record<string, unknown> = {}) => {
       let value = key.split(".").reduce((o: any, k) => o?.[k], en) ?? key;
       for (const [k, v] of Object.entries(values))

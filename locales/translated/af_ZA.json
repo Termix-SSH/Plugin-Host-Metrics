@@ -407,6 +407,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Tydformaat",
+        "h24": "24-uur",
+        "h12": "12-uur"
+      },
       "temperatureUnit": {
         "label": "Temperatuureenheid",
         "description": "Hoe temperature in Gasheermetrieke getoon word.",

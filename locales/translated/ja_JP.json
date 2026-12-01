@@ -406,6 +406,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "時刻の形式",
+        "h24": "24時間制",
+        "h12": "12時間制"
+      },
       "temperatureUnit": {
         "label": "温度単位",
         "description": "ホストメトリックで温度を表示する方法です。",

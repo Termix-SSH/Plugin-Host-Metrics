@@ -409,6 +409,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Format časa",
+        "h24": "24-urna",
+        "h12": "12-urna"
+      },
       "temperatureUnit": {
         "label": "Enota temperature",
         "description": "Kako so temperature prikazane v metriki gostitelja.",

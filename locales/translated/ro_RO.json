@@ -408,6 +408,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Formatul orei",
+        "h24": "24 de ore",
+        "h12": "12 ore"
+      },
       "temperatureUnit": {
         "label": "Unitate de temperatură",
         "description": "Cum sunt afișate temperaturile în Metricile gazdei.",

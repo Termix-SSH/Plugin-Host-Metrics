@@ -408,6 +408,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Format vremena",
+        "h24": "24 sata",
+        "h12": "12 sati"
+      },
       "temperatureUnit": {
         "label": "Jedinica temperature",
         "description": "Kako se temperature prikazuju u metrikama poslužitelja.",

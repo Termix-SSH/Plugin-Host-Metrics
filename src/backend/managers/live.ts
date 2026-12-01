@@ -2,7 +2,7 @@ import { execCommand } from "@termix-ssh/plugin-sdk/host-commands";
 import { liveCmd, parseLive, type LivePrev } from "./live-swap.js";
 import type { LiveSample } from "../../shared/metrics.js";
 import type { RequestHandler, Router } from "express";
-import { createSamplers } from "./live-stream.js";
+import { createSamplers, LiveUnsupportedError } from "./live-stream.js";
 import { guardedHandler, managerHandler } from "./route-helpers.js";
 import type { ManagerRoutesDeps } from "./types.js";
 
@@ -58,13 +58,20 @@ export function registerLiveRoutes(app: Router, deps: ManagerRoutesDeps): void {
       const minIntervalS = minMs / 1000;
       // A held request takes one of the browser's few connections per server,
       // so a page with many hosts would starve every other request.
-      if (req.query.nowait !== undefined) {
-        const ready = await streamed(hostId, ms, false);
-        return ready
-          ? { ...ready, minIntervalS }
-          : { pending: true, minIntervalS };
+      try {
+        if (req.query.nowait !== undefined) {
+          const ready = await streamed(hostId, ms, false);
+          return ready
+            ? { ...ready, minIntervalS }
+            : { pending: true, minIntervalS };
+        }
+        return { ...(await streamed(hostId, ms)), minIntervalS };
+      } catch (error) {
+        // Not an error the viewer can fix, so it is a plain answer that tells it to slow down.
+        if (error instanceof LiveUnsupportedError)
+          return { unsupported: true, minIntervalS };
+        throw error;
       }
-      return { ...(await streamed(hostId, ms)), minIntervalS };
     },
   );
 

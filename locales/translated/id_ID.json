@@ -406,6 +406,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Format waktu",
+        "h24": "24 jam",
+        "h12": "12 jam"
+      },
       "temperatureUnit": {
         "label": "Satuan suhu",
         "description": "Bagaimana suhu ditampilkan di Metrik Host.",

@@ -406,6 +406,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "時間格式",
+        "h24": "24 小時制",
+        "h12": "12 小時制"
+      },
       "temperatureUnit": {
         "label": "溫度單位",
         "description": "主機指標中溫度的顯示方式。",

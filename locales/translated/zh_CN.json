@@ -406,6 +406,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "时间格式",
+        "h24": "24 小时制",
+        "h12": "12 小时制"
+      },
       "temperatureUnit": {
         "label": "温度单位",
         "description": "在主机指标中显示温度的方式。",

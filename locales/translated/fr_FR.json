@@ -408,6 +408,11 @@
       }
     },
     "user": {
+      "clockFormat": {
+        "label": "Format de l'heure",
+        "h24": "24 heures",
+        "h12": "12 heures"
+      },
       "temperatureUnit": {
         "label": "Unité de température",
         "description": "Affichage des températures dans les métriques des hôtes.",
