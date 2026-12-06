@@ -35,6 +35,17 @@ describe("initial metrics admission", () => {
 });
 
 describe("createMetricsState", () => {
+  it("drops hardware and rate samples when the host uptime goes backwards", () => {
+    const { rateSamples } = createMetricsState();
+    rateSamples.observeUptime(7, 900);
+    const previous = { at: 1, uptime: 900, cpu: {}, disks: {} };
+    rateSamples.performance.set(7, previous);
+    rateSamples.observeUptime(7, 905);
+    expect(rateSamples.performance.has(7)).toBe(true);
+    rateSamples.observeUptime(7, 5);
+    expect(rateSamples.performance.has(7)).toBe(false);
+  });
+
   it("gives every activation its own trackers", () => {
     const first = createMetricsState();
     const second = createMetricsState();

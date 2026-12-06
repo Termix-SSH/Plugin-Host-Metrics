@@ -271,6 +271,36 @@ describe("MetricsPoller", () => {
     expect(state.authFailures.shouldSkip(7)).toBe(false);
   });
 
+  it("takes a fresh sample when the viewer reconnects", async () => {
+    const { poller, state } = setup();
+    collectMetrics.mockResolvedValueOnce(sample).mockResolvedValueOnce({
+      ...sample,
+      cpu: { ...sample.cpu, cores: 4 },
+    });
+    poller.registerViewer(7, "first", "user-1");
+    await flush();
+    poller.unregisterViewer(7, "first");
+    state.metricsCache.set(7, sample);
+    poller.registerViewer(7, "second", "user-1");
+    expect(poller.getMetrics(7)).toBeUndefined();
+    expect(state.metricsCache.get(7)).toBeNull();
+    await flush();
+    expect(poller.getMetrics(7)?.data.cpu.cores).toBe(4);
+    poller.dispose();
+  });
+
+  it("restarts a paused poll when a viewer reconnects before its old heartbeat expires", async () => {
+    collectMetrics.mockResolvedValue(sample);
+    const { poller } = setup();
+    poller.registerViewer(7, "old", "user-1");
+    await flush();
+    poller.pause(7);
+    poller.registerViewer(7, "new", "user-1");
+    await flush();
+    expect(collectMetrics).toHaveBeenCalledTimes(2);
+    poller.dispose();
+  });
+
   it("stops with the last viewer", async () => {
     collectMetrics.mockResolvedValue(sample);
     const { fake, poller, timers } = setup();

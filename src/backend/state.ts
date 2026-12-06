@@ -427,6 +427,7 @@ export function canStartInitialMetrics(
 /** Everything one activation of the plugin polls with. */
 /** The last CPU and network sample per host, for rates between polls. */
 function createRateSamples() {
+  const uptimes = new Map<number, number>();
   const cpu: CpuSamples = new Map();
   const performance: PerformanceSamples = new Map();
   const network = createNetworkSamples();
@@ -434,14 +435,22 @@ function createRateSamples() {
     cpu,
     performance,
     network,
+    observeUptime(hostId: number, seconds: number | null) {
+      if (seconds === null || !Number.isFinite(seconds)) return;
+      const previous = uptimes.get(hostId);
+      if (previous !== undefined && seconds < previous) this.clear(hostId);
+      uptimes.set(hostId, seconds);
+    },
     clear(hostId?: number) {
       if (hostId === undefined) {
+        uptimes.clear();
         cpu.clear();
         performance.clear();
         network.counters.clear();
         network.windows.clear();
         return;
       }
+      uptimes.delete(hostId);
       cpu.delete(hostId);
       performance.delete(hostId);
       network.counters.delete(hostId);

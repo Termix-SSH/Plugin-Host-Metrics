@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1
+
+### Fixed
+
+- Refresh uptime and hardware details when reconnecting to a host
+
 ## 1.6.0
 
 ### Added

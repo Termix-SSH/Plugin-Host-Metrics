@@ -12,6 +12,20 @@ describe("startInteractive with an encrypted key", () => {
     registerViewer: vi.fn(),
   });
 
+  it("registers the viewer when reusing an open connection", async () => {
+    const context = {
+      ...deps(vi.fn()),
+      sessions: { get: () => ({ isConnected: true }) } as never,
+    };
+    const result = await startInteractive(context, host, "user");
+    expect(result.body.viewerSessionId).toEqual(expect.any(String));
+    expect(context.registerViewer).toHaveBeenCalledWith(
+      7,
+      result.body.viewerSessionId,
+      "user",
+    );
+  });
+
   it("asks for the passphrase and does not report an error", async () => {
     const prepare = vi.fn(async () => ({
       config: {},

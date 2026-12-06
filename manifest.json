@@ -1,7 +1,7 @@
 {
   "id": "host-metrics",
   "name": "Host Metrics",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Live CPU, memory, disk, network and GPU stats, plus tools to manage your hosts.",
   "author": {
     "name": "Termix"
@@ -140,8 +140,14 @@
           "labelKey": "settings.user.clockFormat.label",
           "default": "24",
           "options": [
-            { "value": "24", "labelKey": "settings.user.clockFormat.h24" },
-            { "value": "12", "labelKey": "settings.user.clockFormat.h12" }
+            {
+              "value": "24",
+              "labelKey": "settings.user.clockFormat.h24"
+            },
+            {
+              "value": "12",
+              "labelKey": "settings.user.clockFormat.h12"
+            }
           ]
         },
         {
