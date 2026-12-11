@@ -66,6 +66,7 @@ export interface PollerDeps extends CollectDeps {
  * card, or another plugin through the "host-metrics.viewers" service.
  */
 export class MetricsPoller {
+  private readonly starts = new Map<number, symbol>();
   private readonly polled = new Map<number, Polled>();
   private readonly metrics = new Map<
     number,
@@ -127,7 +128,8 @@ export class MetricsPoller {
       lastHeartbeat: Date.now(),
     });
 
-    if (set.size === 1) {
+    if (!this.starts.has(hostId)) {
+      this.clearSnapshot(hostId);
       // Never let a failed start reach the request that registered it.
       void this.start(hostId, userId).catch((error) => {
         this.deps.log.warn("Could not start metrics polling", {
@@ -196,13 +198,19 @@ export class MetricsPoller {
 
   /** Core's status check says the host answers again. */
   hostStatusChanged(hostId: number, status: string): void {
-    if (status === "offline") return;
+    if (status === "offline") {
+      this.clearSnapshot(hostId);
+      return;
+    }
     const polled = this.polled.get(hostId);
     if (polled) this.scheduleInitialPoll(polled.host);
   }
 
   hostKeyAccepted(hostId: number): void {
     this.state.authFailures.resetHostKeyFailure(hostId);
+    // An open tab waits for this sample; the next timed poll can be far off.
+    const polled = this.polled.get(hostId);
+    if (polled) this.schedulePoll(polled.host);
   }
 
   /** Re-times every running host, after the admin interval changed. */
@@ -213,7 +221,7 @@ export class MetricsPoller {
   }
 
   dispose(): void {
-    for (const hostId of [...this.polled.keys()]) this.stop(hostId, true);
+    for (const hostId of [...this.starts.keys()]) this.stop(hostId, true);
     this.viewers.clear();
     this.viewerDetails.clear();
     this.state.rateSamples.clear();
@@ -254,25 +262,36 @@ export class MetricsPoller {
   // Polls run here, not in the request that started them: a request's actor
   // expires soon after the reply in a plugin process.
   private start(hostId: number, userId: string): Promise<void> {
-    return this.background.runInAsyncScope(() => this.startNow(hostId, userId));
+    this.stop(hostId, false);
+    const start = Symbol();
+    this.starts.set(hostId, start);
+    return this.background
+      .runInAsyncScope(() => this.startNow(hostId, userId, start))
+      .finally(() => {
+        if (this.starts.get(hostId) === start && !this.polled.has(hostId)) {
+          this.starts.delete(hostId);
+        }
+      });
   }
 
-  private async startNow(hostId: number, userId: string): Promise<void> {
+  private async startNow(
+    hostId: number,
+    userId: string,
+    start: symbol,
+  ): Promise<void> {
     const host = await this.resolve(hostId, userId);
-    this.stop(hostId, false);
-    if (!host) return;
+    if (!host || this.starts.get(hostId) !== start) return;
     const hasSession = () =>
       !!this.deps.sessions.get(sessionKey(hostId, userId))?.isConnected;
     if (!(await supportsMetrics(host, this.ctx.ssh, hasSession))) return;
 
     const settings = await this.settingsFor(hostId);
+    if (this.starts.get(hostId) !== start) return;
     if (!settings.metricsEnabled) {
       this.metrics.delete(hostId);
       return;
     }
 
-    // Another start for this host may have finished during the awaits above.
-    this.polled.get(hostId)?.stop();
     const intervalMs = settings.intervalSeconds * 1000;
     // One timer per host, kept in this process: core only runs schedules
     // listed in the manifest. Spread so a fleet does not fire on the same second.
@@ -290,6 +309,7 @@ export class MetricsPoller {
   }
 
   private stop(hostId: number, clearData: boolean): void {
+    this.starts.delete(hostId);
     const polled = this.polled.get(hostId);
     if (polled) {
       polled.stop();
@@ -369,8 +389,21 @@ export class MetricsPoller {
       .finally(() => this.inFlight.delete(host.id));
   }
 
-  clearAuthFailure(hostId: number): void {
+  private clearSnapshot(hostId: number): void {
+    this.metrics.delete(hostId);
+    this.state.metricsCache.clear(hostId);
+    this.state.rateSamples.clear(hostId);
+    this.state.backoff.reset(hostId);
+  }
+
+  sessionConnected(hostId: number): void {
+    this.clearSnapshot(hostId);
+    const polled = this.polled.get(hostId);
     this.deps.state.authFailures.reset(hostId);
+    if (polled)
+      this.background.runInAsyncScope(() =>
+        this.scheduleInitialPoll(polled.host),
+      );
   }
 
   /** One sample for one host. Public for tests. */

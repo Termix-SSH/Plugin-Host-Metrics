@@ -137,6 +137,8 @@ export async function collectMetrics(
         if (platform === "other" && (await isRouterOs(client, host.id))) {
           return routerOsSample(client);
         }
+        const uptime = await collectUptimeMetrics(client, platform);
+        state.rateSamples.observeUptime(host.id, uptime.seconds);
         const result: CollectedMetrics = {
           cpu: await collectCpuMetrics(
             client,
@@ -159,7 +161,7 @@ export async function collectMetrics(
             host.id,
             state.rateSamples.network,
           ),
-          uptime: await collectUptimeMetrics(client, platform),
+          uptime,
           processes: await collectProcessesMetrics(client),
           system: await collectSystemMetrics(client, platform),
           login_stats: await optional(() => collectLoginStats(client), {

@@ -91,7 +91,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     log,
     registerViewer: (hostId, sessionId, userId) =>
       poller.registerViewer(hostId, sessionId, userId),
-    clearAuthFailure: (hostId) => poller.clearAuthFailure(hostId),
+    sessionConnected: (hostId) => poller.sessionConnected(hostId),
   };
 
   /**

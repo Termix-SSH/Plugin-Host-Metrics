@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1
+
+### Fixed
+
+- Refresh uptime and hardware details when reconnecting to a host
+- Show metrics right after you trust a new host's key in the terminal, instead of retrying until it gives up
+
 ## 1.6.0
 
 ### Added

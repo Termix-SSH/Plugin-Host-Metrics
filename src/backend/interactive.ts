@@ -26,8 +26,8 @@ export interface InteractiveDeps {
   sessions: MetricsSessions;
   log: MetricsLogger;
   registerViewer: (hostId: number, sessionId: string, userId: string) => void;
-  /** Lets background polling use a connection opened after a failed login. */
-  clearAuthFailure?: (hostId: number) => void;
+  /** Refreshes the poller when a new interactive connection is ready. */
+  sessionConnected?: (hostId: number) => void;
 }
 
 function stageForError(message: string): [string, string] {
@@ -83,7 +83,12 @@ export async function startInteractive(
         "Using existing metrics session",
       ),
     );
-    return { status: 200, body: { success: true, connectionLogs: logs } };
+    const viewerSessionId = newSessionId("viewer");
+    deps.registerViewer(host.id, viewerSessionId, userId);
+    return {
+      status: 200,
+      body: { success: true, viewerSessionId, connectionLogs: logs },
+    };
   }
 
   const client = new Client();
@@ -211,7 +216,7 @@ export async function startInteractive(
               hostId: host.id,
               userId,
             });
-            deps.clearAuthFailure?.(host.id);
+            deps.sessionConnected?.(host.id);
             const viewerSessionId = newSessionId("viewer");
             deps.registerViewer(host.id, viewerSessionId, userId);
             resolve({ success: true, viewerSessionId });
@@ -404,6 +409,7 @@ export async function submitTotp(
       userId,
     });
     sessions.dropPending(sessionId);
+    deps.sessionConnected?.(session.hostId);
 
     const viewerSessionId = newSessionId("viewer");
     deps.registerViewer(session.hostId, viewerSessionId, userId);
